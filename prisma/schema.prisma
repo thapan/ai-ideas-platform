@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Idea {
+  id               String   @id @default(cuid())
+  title            String
+  description      String   @db.Text
+  category         String
+  source_url       String?
+  source_platform  String?
+  upvotes          Int      @default(0)
+  downvotes        Int      @default(0)
+  status           String   @default("discovered")
+  priority_level   String   @default("medium")
+  feasibility_score Float   @default(0)
+  confidence_score Int      @default(0)
+  next_steps       String?  @db.Text
+  project_outline  String?  @db.Text
+  tags             String?  @db.Text
+  similar_solutions String? @db.Text
+  author           String?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  prototypes Prototype[]
+
+  @@map("ideas")
+}
+
+model Prototype {
+  id                   String   @id @default(cuid())
+  idea_id              String
+  title                String
+  description          String   @db.Text
+  features             String   @db.Text
+  tech_stack           String   @db.Text
+  wireframe_description String  @db.Text
+  feasibility_analysis String   @db.Text
+  estimated_effort     String   @default("medium")
+  rating               Float    @default(0)
+  rating_count         Int      @default(0)
+  created_at           DateTime @default(now())
+
+  idea     Idea      @relation(fields: [idea_id], references: [id], onDelete: Cascade)
+
+  @@index([idea_id])
+  @@map("prototypes")
+}
+
+model Comment {
+  id          String   @id @default(cuid())
+  target_type String
+  target_id   String
+  content     String   @db.Text
+  author_name String
+  upvotes     Int      @default(0)
+  created_at  DateTime @default(now())
+
+  @@map("comments")
+}
